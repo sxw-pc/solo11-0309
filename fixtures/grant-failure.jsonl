@@ -1,0 +1,8 @@
+{"id": "grant-failure-01", "op": "scope", "data": {"scope": "pool", "parent": null}}
+{"id": "grant-failure-02", "op": "scope", "data": {"scope": "a", "parent": "pool"}}
+{"id": "grant-failure-03", "op": "scope", "data": {"scope": "b", "parent": "pool"}}
+{"id": "grant-failure-04", "op": "epoch", "data": {"epoch": 1, "starts": 0}}
+{"id": "grant-failure-05", "op": "grant", "data": {"epoch": 1, "scope": "pool", "cap": 10, "protected": 0, "borrow_cap": 0}}
+{"id": "grant-failure-06", "op": "grant", "data": {"epoch": 1, "scope": "a", "cap": 8, "protected": 6, "borrow_cap": 0}}
+{"id": "grant-failure-07", "op": "grant", "data": {"epoch": 1, "scope": "b", "cap": 8, "protected": 6, "borrow_cap": 0}}
+{"id": "grant-failure-08", "op": "activate", "data": {"epoch": 1, "at": 0}}

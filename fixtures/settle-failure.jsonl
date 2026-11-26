@@ -1,0 +1,6 @@
+{"id": "settle-failure-01", "op": "reading", "data": {"hold": "hold-a", "meter": "index", "revision": 1, "units": 13, "measured": 18, "arrived": 18, "final": true}}
+{"id": "settle-failure-02", "op": "finalize", "data": {"hold": "hold-a", "at": 18}}
+{"id": "settle-failure-03", "op": "reading", "data": {"hold": "hold-a", "meter": "worker", "revision": 1, "units": 4, "measured": 18, "arrived": 19, "final": true}}
+{"id": "settle-failure-04", "op": "finalize", "data": {"hold": "hold-a", "at": 19}}
+{"id": "settle-failure-05", "op": "reading", "data": {"hold": "hold-a", "meter": "index", "revision": 2, "units": 3, "measured": 18, "arrived": 20, "final": true}}
+{"id": "settle-failure-06", "op": "finalize", "data": {"hold": "hold-a", "at": 21}}
