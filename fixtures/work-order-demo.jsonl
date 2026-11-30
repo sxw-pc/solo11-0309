@@ -1,0 +1,17 @@
+{"id":"work-demo-1","op":"scope","data":{"scope":"pool","parent":null}}
+{"id":"work-demo-2","op":"scope","data":{"scope":"A","parent":"pool"}}
+{"id":"work-demo-3","op":"scope","data":{"scope":"B","parent":"pool"}}
+{"id":"work-demo-4","op":"epoch","data":{"epoch":1,"starts":0}}
+{"id":"work-demo-5","op":"grant","data":{"epoch":1,"scope":"pool","cap":4,"protected":0,"borrow_cap":0}}
+{"id":"work-demo-6","op":"grant","data":{"epoch":1,"scope":"A","cap":2,"protected":0,"borrow_cap":0}}
+{"id":"work-demo-7","op":"grant","data":{"epoch":1,"scope":"B","cap":2,"protected":0,"borrow_cap":0}}
+{"id":"work-demo-8","op":"activate","data":{"epoch":1,"at":0}}
+{"id":"work-demo-9","op":"work-create","data":{"work":"W","owner":"owner","worker":"executor","epoch":1,"units":1,"choices":["A","B"]}}
+{"id":"work-demo-10","op":"work-fix","data":{"work":"W","actor":"owner","branch":"A"}}
+{"id":"work-demo-11","op":"reserve","data":{"hold":"hA","tenant":"A","epoch":1,"at":1,"expires":50,"units":1,"burst":false,"meters":["actual"]}}
+{"id":"work-demo-12","op":"work-issue","data":{"work":"W","actor":"owner","hold":"hA","permit":"pA","at":2}}
+{"id":"work-demo-13","op":"work-execute","data":{"permit":"pA","worker":"executor","branch":"B","receipt":"wrong","at":3}}
+{"id":"work-demo-14","op":"work-execute","data":{"permit":"pA","worker":"executor","branch":"A","receipt":"actual","at":3}}
+{"id":"work-demo-15","op":"reading","data":{"hold":"hA","meter":"actual","revision":1,"units":1,"measured":4,"arrived":4,"final":true}}
+{"id":"work-demo-16","op":"finalize","data":{"hold":"hA","at":5}}
+{"id":"work-demo-17","op":"work-fix","data":{"work":"W","actor":"owner","branch":"B"}}

@@ -1,0 +1,45 @@
+{"id": "demo-01", "op": "scope", "data": {"scope": "pool", "parent": null}}
+{"id": "demo-02", "op": "scope", "data": {"scope": "region", "parent": "pool"}}
+{"id": "demo-03", "op": "scope", "data": {"scope": "coast", "parent": "pool"}}
+{"id": "demo-04", "op": "scope", "data": {"scope": "lake", "parent": "pool"}}
+{"id": "demo-05", "op": "scope", "data": {"scope": "app", "parent": "region"}}
+{"id": "demo-06", "op": "scope", "data": {"scope": "peer-a", "parent": "region"}}
+{"id": "demo-07", "op": "scope", "data": {"scope": "peer-b", "parent": "region"}}
+{"id": "demo-08", "op": "scope", "data": {"scope": "inherited", "parent": "coast"}}
+{"id": "demo-09", "op": "epoch", "data": {"epoch": 1, "starts": 0}}
+{"id": "demo-10", "op": "grant", "data": {"epoch": 1, "scope": "pool", "cap": 100, "protected": 0, "borrow_cap": 0}}
+{"id": "demo-11", "op": "grant", "data": {"epoch": 1, "scope": "region", "cap": 20, "protected": 12, "borrow_cap": 18}}
+{"id": "demo-12", "op": "grant", "data": {"epoch": 1, "scope": "coast", "cap": 50, "protected": 20, "borrow_cap": 0}}
+{"id": "demo-13", "op": "grant", "data": {"epoch": 1, "scope": "lake", "cap": 30, "protected": 10, "borrow_cap": 0}}
+{"id": "demo-14", "op": "grant", "data": {"epoch": 1, "scope": "app", "cap": 6, "protected": 0, "borrow_cap": 20}}
+{"id": "demo-15", "op": "grant", "data": {"epoch": 1, "scope": "peer-a", "cap": 12, "protected": 4, "borrow_cap": 0}}
+{"id": "demo-16", "op": "grant", "data": {"epoch": 1, "scope": "peer-b", "cap": 14, "protected": 5, "borrow_cap": 0}}
+{"id": "demo-17", "op": "activate", "data": {"epoch": 1, "at": 0}}
+{"id": "demo-18", "op": "entitlement", "data": {"epoch": 1, "tenant": "inherited"}}
+{"id": "demo-19", "op": "reserve", "data": {"hold": "no-pledge", "tenant": "app", "epoch": 1, "at": 1, "expires": 20, "units": 15, "burst": true, "meters": ["worker", "index"]}}
+{"id": "demo-20", "op": "pledge", "data": {"epoch": 1, "donor": "coast", "borrower": "region", "cap": 15, "weight": 1, "starts": 1, "expires": 19}}
+{"id": "demo-21", "op": "pledge", "data": {"epoch": 1, "donor": "lake", "borrower": "region", "cap": 15, "weight": 3, "starts": 1, "expires": 19}}
+{"id": "demo-22", "op": "pledge", "data": {"epoch": 1, "donor": "peer-a", "borrower": "app", "cap": 15, "weight": 1, "starts": 1, "expires": 19}}
+{"id": "demo-23", "op": "pledge", "data": {"epoch": 1, "donor": "peer-b", "borrower": "app", "cap": 15, "weight": 2, "starts": 1, "expires": 19}}
+{"id": "demo-24", "op": "reserve", "data": {"hold": "hold-a", "tenant": "app", "epoch": 1, "at": 2, "expires": 20, "units": 15, "burst": true, "meters": ["worker", "index"]}}
+{"id": "demo-25", "op": "reserve", "data": {"hold": "no-burst", "tenant": "app", "epoch": 1, "at": 3, "expires": 20, "units": 7, "burst": false, "meters": ["worker", "index"]}}
+{"id": "demo-26", "op": "epoch", "data": {"epoch": 2, "starts": 20}}
+{"id": "demo-27", "op": "grant", "data": {"epoch": 2, "scope": "pool", "cap": 45, "protected": 0, "borrow_cap": 0}}
+{"id": "demo-28", "op": "grant", "data": {"epoch": 2, "scope": "region", "cap": 16, "protected": 6, "borrow_cap": 0}}
+{"id": "demo-29", "op": "grant", "data": {"epoch": 2, "scope": "coast", "cap": 17, "protected": 7, "borrow_cap": 0}}
+{"id": "demo-30", "op": "grant", "data": {"epoch": 2, "scope": "lake", "cap": 16, "protected": 7, "borrow_cap": 0}}
+{"id": "demo-31", "op": "grant", "data": {"epoch": 2, "scope": "app", "cap": 8, "protected": 0, "borrow_cap": 0}}
+{"id": "demo-32", "op": "grant", "data": {"epoch": 2, "scope": "peer-a", "cap": 9, "protected": 3, "borrow_cap": 0}}
+{"id": "demo-33", "op": "grant", "data": {"epoch": 2, "scope": "peer-b", "cap": 9, "protected": 4, "borrow_cap": 0}}
+{"id": "demo-34", "op": "activate", "data": {"epoch": 2, "at": 20}}
+{"id": "demo-35", "op": "reserve", "data": {"hold": "blocked-by-carry", "tenant": "app", "epoch": 2, "at": 21, "expires": 50, "units": 6, "burst": true, "meters": ["worker", "index"]}}
+{"id": "demo-36", "op": "expire", "data": {"hold": "hold-a", "at": 22}}
+{"id": "demo-37", "op": "reading", "data": {"hold": "hold-a", "meter": "index", "revision": 1, "units": 13, "measured": 18, "arrived": 23, "final": true}}
+{"id": "demo-38", "op": "finalize", "data": {"hold": "hold-a", "at": 24}}
+{"id": "demo-39", "op": "reading", "data": {"hold": "hold-a", "meter": "worker", "revision": 1, "units": 4, "measured": 18, "arrived": 25, "final": true}}
+{"id": "demo-40", "op": "finalize", "data": {"hold": "hold-a", "at": 26}}
+{"id": "demo-41", "op": "reading", "data": {"hold": "hold-a", "meter": "index", "revision": 2, "units": 3, "measured": 18, "arrived": 27, "final": true}}
+{"id": "demo-42", "op": "finalize", "data": {"hold": "hold-a", "at": 28}}
+{"id": "demo-43", "op": "reserve", "data": {"hold": "unblocked", "tenant": "app", "epoch": 2, "at": 29, "expires": 50, "units": 6, "burst": true, "meters": ["worker", "index"]}}
+{"id": "demo-44", "op": "balance", "data": {"epoch": 1, "scope": "pool"}}
+{"id": "demo-45", "op": "balance", "data": {"epoch": 2, "scope": "pool"}}

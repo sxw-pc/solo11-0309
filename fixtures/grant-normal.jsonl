@@ -1,0 +1,18 @@
+{"id": "grant-normal-01", "op": "scope", "data": {"scope": "pool", "parent": null}}
+{"id": "grant-normal-02", "op": "scope", "data": {"scope": "region", "parent": "pool"}}
+{"id": "grant-normal-03", "op": "scope", "data": {"scope": "coast", "parent": "pool"}}
+{"id": "grant-normal-04", "op": "scope", "data": {"scope": "lake", "parent": "pool"}}
+{"id": "grant-normal-05", "op": "scope", "data": {"scope": "app", "parent": "region"}}
+{"id": "grant-normal-06", "op": "scope", "data": {"scope": "peer-a", "parent": "region"}}
+{"id": "grant-normal-07", "op": "scope", "data": {"scope": "peer-b", "parent": "region"}}
+{"id": "grant-normal-08", "op": "scope", "data": {"scope": "inherited", "parent": "coast"}}
+{"id": "grant-normal-09", "op": "epoch", "data": {"epoch": 1, "starts": 0}}
+{"id": "grant-normal-10", "op": "grant", "data": {"epoch": 1, "scope": "pool", "cap": 100, "protected": 0, "borrow_cap": 0}}
+{"id": "grant-normal-11", "op": "grant", "data": {"epoch": 1, "scope": "region", "cap": 20, "protected": 12, "borrow_cap": 18}}
+{"id": "grant-normal-12", "op": "grant", "data": {"epoch": 1, "scope": "coast", "cap": 50, "protected": 20, "borrow_cap": 0}}
+{"id": "grant-normal-13", "op": "grant", "data": {"epoch": 1, "scope": "lake", "cap": 30, "protected": 10, "borrow_cap": 0}}
+{"id": "grant-normal-14", "op": "grant", "data": {"epoch": 1, "scope": "app", "cap": 6, "protected": 0, "borrow_cap": 20}}
+{"id": "grant-normal-15", "op": "grant", "data": {"epoch": 1, "scope": "peer-a", "cap": 12, "protected": 4, "borrow_cap": 0}}
+{"id": "grant-normal-16", "op": "grant", "data": {"epoch": 1, "scope": "peer-b", "cap": 14, "protected": 5, "borrow_cap": 0}}
+{"id": "grant-normal-17", "op": "activate", "data": {"epoch": 1, "at": 0}}
+{"id": "grant-normal-18", "op": "entitlement", "data": {"epoch": 1, "tenant": "inherited"}}
