@@ -1,0 +1,2 @@
+{"id":"admission-normal-0","op":"activity_bind","data":{"tenant":"app","domain":"active","source":"west","owner":"activity-owner","max_active":2}}
+{"id":"admission-normal-1","op":"activity_qualify","data":{"qualification":"activity-q","tenant":"app","cut":"activity-cut"}}

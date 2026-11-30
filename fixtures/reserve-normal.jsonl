@@ -1,0 +1,5 @@
+{"id": "reserve-normal-01", "op": "pledge", "data": {"epoch": 1, "donor": "coast", "borrower": "region", "cap": 15, "weight": 1, "starts": 0, "expires": 19}}
+{"id": "reserve-normal-02", "op": "pledge", "data": {"epoch": 1, "donor": "lake", "borrower": "region", "cap": 15, "weight": 3, "starts": 0, "expires": 19}}
+{"id": "reserve-normal-03", "op": "pledge", "data": {"epoch": 1, "donor": "peer-a", "borrower": "app", "cap": 15, "weight": 1, "starts": 0, "expires": 19}}
+{"id": "reserve-normal-04", "op": "pledge", "data": {"epoch": 1, "donor": "peer-b", "borrower": "app", "cap": 15, "weight": 2, "starts": 0, "expires": 19}}
+{"id": "reserve-normal-05", "op": "reserve", "data": {"hold": "hold-a", "tenant": "app", "epoch": 1, "at": 2, "expires": 20, "units": 15, "burst": true, "meters": ["worker", "index"]}}

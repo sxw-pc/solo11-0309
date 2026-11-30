@@ -1,0 +1,1 @@
+{"id":"activity-reserve-0","op":"reserve","data":{"hold":"activity-hold","tenant":"app","epoch":1,"at":1,"expires":50,"units":1,"burst":false,"meters":["activity-usage"],"qualification":"activity-q"}}

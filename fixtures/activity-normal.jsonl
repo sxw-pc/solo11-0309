@@ -1,0 +1,5 @@
+{"id":"activity-normal-0","op":"activity_domain","data":{"domain":"active","owner":"activity-owner","sampler":"sampler","universe":["u0","u1","u2","u3","u4","u5","u6","u7"]}}
+{"id":"activity-normal-1","op":"activity_source","data":{"domain":"active","owner":"activity-owner","source":"west","operator":"collector"}}
+{"id":"activity-normal-2","op":"activity_commit","data":{"domain":"active","source":"west","operator":"collector","version":1,"commitment":"45c9c9bc517e89b210446a814db4786bad0edbe54b1ef3239c740544465d439d"}}
+{"id":"activity-normal-3","op":"activity_cut","data":{"cut":"activity-cut","domain":"active","sampler":"sampler","sizes":{"west":8},"draw":["u0","u1","u2","u3","u4","u5","u6","u7"],"risk_num":1,"risk_den":16}}
+{"id":"activity-normal-4","op":"activity_report","data":{"cut":"activity-cut","source":"west","operator":"collector","selected":["u0","u1"],"proof":"activity-report"}}
