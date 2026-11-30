@@ -1,6 +1,6 @@
 """Atomically charge a request against every inherited entitlement level."""
 from . import borrowing, grants
-from .domain import Invalid, boolean, identity, integer, result, row
+from .domain import Invalid, boolean, identity, integer, pick, result, row
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS holds(
@@ -10,6 +10,14 @@ CREATE TABLE IF NOT EXISTS holds(
 );
 CREATE TABLE IF NOT EXISTS hold_meters(
     hold TEXT NOT NULL REFERENCES holds(hold), meter TEXT NOT NULL, PRIMARY KEY(hold,meter)
+);
+CREATE TABLE IF NOT EXISTS meter_successions(
+    hold TEXT NOT NULL REFERENCES holds(hold), predecessor TEXT NOT NULL,
+    successor TEXT NOT NULL, mode TEXT NOT NULL CHECK(mode IN ('full','segment')),
+    at INTEGER NOT NULL, prefix_revision INTEGER,
+    prefix_units INTEGER, PRIMARY KEY(hold,predecessor),
+    FOREIGN KEY(hold,predecessor) REFERENCES hold_meters(hold,meter),
+    FOREIGN KEY(hold,successor) REFERENCES hold_meters(hold,meter)
 );
 CREATE TABLE IF NOT EXISTS charges(
     hold TEXT NOT NULL REFERENCES holds(hold), level INTEGER NOT NULL,
@@ -69,6 +77,48 @@ def reserve(db, hold, tenant, epoch, at, expires, units, burst, meters):
     return result("reserved",hold=hold,epoch=epoch,meters=meters,
                   charges=[{"scope":scope,"payer":payer,"units":value}
                            for _,_,scope,payer,value in charges])
+
+
+def succeed(db, hold, predecessor, successor, mode, at):
+    """Transfer one metering responsibility lane from a failed source to a successor.
+
+    A handoff is bounded to at most one predecessor and one successor per hold and
+    never changes the original funding vector. ``full`` means the successor proves
+    coverage of the whole window; ``segment`` needs a final, sealed predecessor
+    prefix that the successor's non-overlapping suffix joins.
+    """
+    identity(hold)
+    identity(predecessor)
+    identity(successor)
+    mode = pick(mode,"mode",("full","segment"))
+    integer(at,"at")
+    work = row(db,"SELECT * FROM holds WHERE hold=?",hold)
+    if not work or work["state"] == "settled" or not grants.advance(db,at):
+        return result("succession_fenced",hold=hold,predecessor=predecessor)
+    if not row(db,"SELECT 1 FROM hold_meters WHERE hold=? AND meter=?",hold,predecessor):
+        return result("meter_not_bound",hold=hold,meter=predecessor)
+    if predecessor == successor:
+        return result("successor_meter_taken",hold=hold,meter=successor)
+    if row(db,"SELECT 1 FROM hold_meters WHERE hold=? AND meter=?",hold,successor):
+        return result("successor_meter_taken",hold=hold,meter=successor)
+    if row(db,"SELECT 1 FROM meter_successions WHERE hold=?",hold):
+        return result("succession_exists",hold=hold)
+    sealed = row(db,"""SELECT revision,units FROM meter_readings
+        WHERE hold=? AND meter=? ORDER BY revision DESC""",hold,predecessor)
+    if mode == "segment" and not (sealed and row(db,"""SELECT 1 FROM meter_readings
+        WHERE hold=? AND meter=? AND revision=(
+            SELECT MAX(revision) FROM meter_readings WHERE hold=? AND meter=?) AND final=1""",
+            hold,predecessor,hold,predecessor)):
+        return result("predecessor_prefix_unsealed",hold=hold,meter=predecessor)
+    db.execute("INSERT INTO hold_meters VALUES(?,?)",(hold,successor))
+    db.execute("INSERT INTO meter_successions VALUES(?,?,?,?,?,?,?)",
+               (hold,predecessor,successor,mode,at,
+                sealed["revision"] if mode == "segment" else None,
+                sealed["units"] if mode == "segment" else None))
+    details = {"hold":hold,"predecessor":predecessor,"successor":successor,"mode":mode}
+    if mode == "segment":
+        details.update(prefix_revision=sealed["revision"],prefix_units=sealed["units"])
+    return result("meter_succeeded",**details)
 
 
 def inspect(db, epoch, scope):

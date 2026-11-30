@@ -20,7 +20,7 @@ python -B -m unittest discover -s tests -v
 | 命令组 | 操作 | 持久状态 |
 | --- | --- | --- |
 | `grant` | `scope` 定义层级，`epoch` / `grant` 暂存版次及授权，`activate` 发布，`entitlement` 显示继承链 | `scopes`、`epochs`、`grants`、`carry` |
-| `reserve` | `pledge` / `revoke` 管理同级借款约定，`reserve` 逐层预留，`balance` 读余额 | `pledges`、`holds`、`hold_meters`、`charges` |
+| `reserve` | `pledge` / `revoke` 管理同级借款约定，`reserve` 逐层预留，`succeed` 交接故障计量源的计量责任，`balance` 读余额 | `pledges`、`holds`、`hold_meters`、`meter_successions`、`charges` |
 | `settle` | `reading` 落定可修订计量证据，`expire` 转入复核，`finalize` 核定退款 | `meter_readings`、`reconciliations`、`charges`、`carry` |
 
 每组对应 `fixtures/<group>-normal.jsonl` 和 `-failure.jsonl`。每条示例用新库。`grant` 可以独立启动，`reserve` 使用正常授权夹具作为前置。`settle` 还需要正常预留夹具。
@@ -37,6 +37,8 @@ python -B -m tenantquota --db sample.sqlite settle fixtures/settle-failure.jsonl
 - 每层可用自有量扣除已占用与需为下一层兄弟保留的未履约保护。借额仅可由约定有效的同父兄弟出资，每个出资方剩余量扣除自身保护。每单位分给下一笔累计敞口除以权重最小的出资人，平手按出资人 ID。任何层筹资不足时整笔拒绝。作废借约只影响后续借用。
 - 新账期生效后，新持有单只能以当前期提交。所有未结算单按原出资向量占用后继期的同名账户，直至结算。换期不搬迁历史已消费额。账期内读数由预留绑定的所有计量源共同提交，晚到的证据须保留有效发生时刻。过期进入复核，缺少读数或超额仍保留占用。
 - 结算每层先消费自有量，借额部分按原出资比例和整数尾数分配，余额退回原期原账户。后继期的未决占用全部解除，已核定用量仍归原期。重复结算返回原核定数量。无分期结算，封存后不接收原单新读数。
+- 单个计量源故障可由一笔有界的计量责任交接接管：每笔持有最多一个旧源和一个继任源，交接不改动原出资向量，也不把未证明的用量当成零。`full` 由继任源独立证明整窗覆盖，核定只采信继任读数；`segment` 要求旧源前缀读数先终态封存，再与继任源不重叠的后缀拼接。全程读数与旧前缀绝不相加，未封存前缀时前后缀路线保持占用、不得提前退款，而同一输入下全程路线可按继任证明结清。
+- 旧源读数只保留为历史：交接生效后，终态核定按当前责任覆盖而非原 meter 名称全集，旧源晚到的合法修订不再拥有已转移区间的计费权，不能改变后续 `reserve` 与 `finalize` 的结果，也不能让同一时段被两个终态来源重复计费；移除旧源同样不会丢弃已发生用量。
 
 ## 证据
 

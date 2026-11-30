@@ -87,6 +87,51 @@ def refunds_for(db, hold, actual):
     return refunds
 
 
+def latest_reading(db, hold, meter):
+    return row(db,"""SELECT meter,revision,units,final FROM meter_readings
+        WHERE hold=? AND meter=? AND revision=(
+            SELECT MAX(revision) FROM meter_readings WHERE hold=? AND meter=?)""",
+               hold,meter,hold,meter)
+
+
+def covered_evidence(db, hold):
+    """Latest evidence for every currently authoritative metering lane.
+
+    A handoff transfers the logical metering responsibility away from the
+    predecessor: under ``full`` coverage only the successor's whole-window reading
+    is authoritative, while a ``segment`` handoff pairs the sealed predecessor
+    prefix with the successor's non-overlapping suffix. Late predecessor revisions
+    stay in the reading history but never regain billing authority for the
+    transferred interval.
+    """
+    evidence, missing = [], []
+
+    def admit(meter, coverage):
+        reading = latest_reading(db,hold,meter)
+        if reading is None or not reading["final"]:
+            missing.append(meter)
+        if reading is not None:
+            evidence.append(dict(reading, coverage=coverage))
+
+    succession = row(db,"SELECT * FROM meter_successions WHERE hold=?",hold)
+    if not succession:
+        for lane in db.execute("SELECT meter FROM hold_meters WHERE hold=? ORDER BY meter",(hold,)):
+            admit(lane["meter"],"full")
+        return evidence, missing
+    predecessor, successor, mode = (succession["predecessor"],
+                                    succession["successor"],succession["mode"])
+    if mode == "segment":
+        # The prefix was sealed at handoff: later predecessor revisions are kept
+        # as history but cannot reopen the transferred interval.
+        evidence.append({"meter":predecessor,"revision":succession["prefix_revision"],
+                         "units":succession["prefix_units"],"final":1,"coverage":"prefix"})
+    admit(successor,"full" if mode == "full" else "suffix")
+    for lane in db.execute("SELECT meter FROM hold_meters WHERE hold=? ORDER BY meter",(hold,)):
+        if lane["meter"] not in (predecessor,successor):
+            admit(lane["meter"],"full")
+    return evidence, missing
+
+
 def finalize(db, hold, at):
     identity(hold)
     integer(at,"at")
@@ -96,11 +141,7 @@ def finalize(db, hold, at):
         return result("already_reconciled",hold=hold,epoch=previous["epoch"],units=previous["units"])
     if not work or at < work["opened"] or not grants.advance(db,at):
         return result("reconciliation_fenced",hold=hold)
-    evidence = db.execute("""SELECT m.meter,r.revision,r.units,r.final FROM hold_meters m
-        LEFT JOIN meter_readings r ON m.hold=r.hold AND m.meter=r.meter AND r.revision=(
-            SELECT MAX(x.revision) FROM meter_readings x WHERE x.hold=m.hold AND x.meter=m.meter
-        ) WHERE m.hold=? ORDER BY m.meter""",(hold,)).fetchall()
-    missing = [r["meter"] for r in evidence if not r["final"]]
+    evidence, missing = covered_evidence(db, hold)
     if missing:
         return result("meters_pending",hold=hold,missing=missing)
     units = sum(r["units"] for r in evidence)

@@ -9,6 +9,7 @@ OPERATIONS = {
     "grant": ("grant", grants.grant), "activate": ("grant", grants.activate),
     "entitlement": ("grant", grants.inspect), "pledge": ("reserve", borrowing.pledge),
     "revoke": ("reserve", borrowing.revoke), "reserve": ("reserve", reservations.reserve),
+    "succeed": ("reserve", reservations.succeed),
     "balance": ("reserve", reservations.inspect), "reading": ("settle", reconciliation.reading),
     "expire": ("settle", reconciliation.expire), "finalize": ("settle", reconciliation.finalize),
 }
