@@ -1,8 +1,8 @@
 """Versioned meter evidence and conserved refund vectors across quota epochs."""
 from collections import defaultdict
 
-from . import grants
-from .domain import Invalid, boolean, identity, integer, result, row
+from . import borrowing, grants
+from .domain import boolean, identity, integer, result, row
 from .store import encode
 
 SCHEMA = """
@@ -71,6 +71,44 @@ def consumption(charges, actual):
     return keep
 
 
+def verify_hold_credentials(db, hold):
+    """Re-check every frozen allocation credential against the recorded charges.
+
+    Settlement must consume the original funding vector: a later pledge
+    revocation or weight change cannot recompute a different set of donors.  The
+    check fails closed (before any refund is written) if a credential is missing,
+    no longer self-verifies, or its real per-donor vector diverges from the
+    frozen charges on the hold.
+    """
+    loan_levels = {r["level"] for r in db.execute(
+        "SELECT DISTINCT level FROM charges WHERE hold=? AND payer!=scope", (hold,))}
+    if not loan_levels:
+        return None
+    credential_rows = db.execute(
+        "SELECT level, evidence FROM allocation_credentials WHERE hold=? ORDER BY level",
+        (hold,)).fetchall()
+    if not credential_rows:
+        return result("allocation_credential_missing", hold=hold)
+    levels = {record["level"]: borrowing.load_credential(db, hold, record["level"])
+              for record in credential_rows}
+    if set(levels) != loan_levels:
+        return result("allocation_credential_missing", hold=hold,
+                      levels=sorted(loan_levels), credentials=sorted(levels))
+    for level, evidence in levels.items():
+        if evidence is None or not borrowing.verify_credential(evidence):
+            return result("allocation_credential_invalid", hold=hold, level=level)
+        frozen = row(db, """SELECT COALESCE(SUM(units),0) AS total FROM charges
+            WHERE hold=? AND level=? AND payer!=scope""", hold, level)["total"]
+        if frozen != evidence["need"]:
+            return result("allocation_vector_drift", hold=hold, level=level,
+                          frozen=frozen, need=evidence["need"])
+        actual = dict(db.execute("""SELECT payer, SUM(units) FROM charges
+            WHERE hold=? AND level=? AND payer!=scope GROUP BY payer""", (hold, level)).fetchall())
+        if actual != dict((donor, units) for donor, units in evidence["loans"]):
+            return result("allocation_vector_drift", hold=hold, level=level)
+    return None
+
+
 def refunds_for(db, hold, actual):
     levels = defaultdict(list)
     for line in db.execute("SELECT * FROM charges WHERE hold=? ORDER BY level,payer",(hold,)):
@@ -107,7 +145,12 @@ def finalize(db, hold, at):
     if units > work["requested"]:
         db.execute("UPDATE holds SET state='review' WHERE hold=?",(hold,))
         return result("meter_overrun",hold=hold,units=units,reserved=work["requested"])
+    drift = verify_hold_credentials(db, hold)
+    if drift is not None:
+        db.execute("UPDATE holds SET state='review' WHERE hold=?",(hold,))
+        return drift
     refunds = refunds_for(db,hold,units)
+    borrowing.mark_consumed(db, hold, at)
     active = grants.current(db)["epoch"]
     freed = row(db,"SELECT COALESCE(SUM(units),0) FROM carry WHERE epoch=? AND hold=? AND released IS NULL",
                 active,hold)[0]

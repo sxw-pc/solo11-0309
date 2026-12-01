@@ -30,7 +30,8 @@ def meter_names(meters):
     return sorted(values)
 
 
-def reserve(db, hold, tenant, epoch, at, expires, units, burst, meters):
+def reserve(db, hold, tenant, epoch, at, expires, units, burst, meters,
+            proof_budget=borrowing.DEFAULT_PROOF_BUDGET):
     identity(hold)
     identity(tenant)
     integer(epoch,"epoch",1)
@@ -49,6 +50,7 @@ def reserve(db, hold, tenant, epoch, at, expires, units, burst, meters):
     if len(chain) < 2 or row(db,"SELECT 1 FROM scopes WHERE parent=?",tenant):
         return result("leaf_entitlement_required",hold=hold,tenant=tenant)
     charges = []
+    credentials = []
     for level,basis in enumerate(chain):
         scope = basis["scope"]
         used,_ = borrowing.usage(db,epoch,scope)
@@ -58,15 +60,28 @@ def reserve(db, hold, tenant, epoch, at, expires, units, burst, meters):
         if own:
             charges.append((hold,level,scope,scope,own))
         if shortfall:
-            loans = borrowing.allocate(db,epoch,at,basis,rights,shortfall) if burst and level else None
-            if loans is None:
+            plan = borrowing.plan_loans(db,epoch,at,basis,rights,shortfall,proof_budget) if burst and level else None
+            if plan is None:
                 return result("reservation_denied",hold=hold,scope=scope,own_units=own,
                               missing=shortfall,sibling_floor=floors)
-            charges.extend((hold,level,scope,donor,value) for donor,value in loans)
+            if plan.get("status") == "proof_pending":
+                # Recoverable: nothing has been written, no unit is debited and
+                # the caller may retry once another proof window is available.
+                return result("allocation_proof_pending",hold=hold,scope=scope,missing=shortfall,
+                              budget=plan["budget"],required_comparisons=plan["required_comparisons"],
+                              funder_count=plan["funder_count"],recoverable=True)
+            if not borrowing.verify_credential(plan):
+                return result("allocation_proof_invalid",hold=hold,scope=scope)
+            credentials.append((level,plan))
+            charges.extend((hold,level,scope,donor,value) for donor,value in plan["loans"])
     db.execute("INSERT INTO holds VALUES(?,?,?,?,?,?,'open')",(hold,tenant,epoch,at,expires,units))
     db.executemany("INSERT INTO hold_meters VALUES(?,?)",[(hold,meter) for meter in meters])
     db.executemany("INSERT INTO charges(hold,level,scope,payer,units) VALUES(?,?,?,?,?)",charges)
+    borrowing.save_credentials(db,hold,credentials)
     return result("reserved",hold=hold,epoch=epoch,meters=meters,
+                  proof_budget=proof_budget,
+                  comparisons=sum(evidence["comparisons"] for _,evidence in credentials),
+                  credentials=[evidence for _,evidence in credentials],
                   charges=[{"scope":scope,"payer":payer,"units":value}
                            for _,_,scope,payer,value in charges])
 
